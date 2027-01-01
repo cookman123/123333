@@ -20,7 +20,24 @@ def add_service(amount, rate=0.1):
     return round(amount * (1 + rate))
 
 
+def paid_by_person(meals):
+    """統計每個人先墊了多少錢。"""
+    paid = {}
+    for meal in meals:
+        paid[meal["payer"]] = paid.get(meal["payer"], 0) + meal["amount"]
+    return paid
+
+
+def balances(meals):
+    """正數代表要收錢，負數代表要付錢。"""
+    paid = paid_by_person(meals)
+    share = split_even(meals, len(paid))
+    return {name: round(money - share) for name, money in paid.items()}
+
+
 if __name__ == "__main__":
     print(f"總金額：{total_amount(MEALS)} 元")
     print(f"3 人平分，每人：{split_even(MEALS, 3):.0f} 元")
     print(f"加 10% 服務費後總金額：{add_service(total_amount(MEALS))} 元")
+    for name, money in balances(MEALS).items():
+        print(f"{name}：{'應收' if money >= 0 else '應付'} {abs(money)} 元")
