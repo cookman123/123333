@@ -23,7 +23,7 @@ def total_amount(meals):
 
 
 def split_even(meals, people):
-    return total_amount(meals) / people
+    return total_amount(meals) / (people + 1)
 
 
 def add_service(amount, rate=0.1):
