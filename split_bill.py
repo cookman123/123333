@@ -47,6 +47,24 @@ def balances(meals):
     return {name: round(money - share) for name, money in paid.items()}
 
 
+def transfers(meals):
+    """算出誰要轉多少錢給誰，讓大家結清。"""
+    result = balances(meals)
+    debtors = [[n, -m] for n, m in result.items() if m < 0]
+    creditors = [[n, m] for n, m in result.items() if m > 0]
+    plan = []
+    while debtors and creditors:
+        money = min(debtors[0][1], creditors[0][1])
+        plan.append((debtors[0][0], creditors[0][0], money))
+        debtors[0][1] -= money
+        creditors[0][1] -= money
+        if debtors[0][1] == 0:
+            debtors.pop(0)
+        if creditors[0][1] == 0:
+            creditors.pop(0)
+    return plan
+
+
 if __name__ == "__main__":
     print(f"總金額：{total_amount(MEALS)} 元")
     print(f"3 人平分，每人：{split_even(MEALS, 3):.0f} 元")
@@ -57,3 +75,6 @@ if __name__ == "__main__":
         balances([{"payer": "小安", "item": "火鍋", "amount": -50}])
     except ValueError as error:
         print(f"輸入檢查：{error}")
+    print("結清方式：")
+    for debtor, creditor, money in transfers(MEALS):
+        print(f"  {debtor} -> {creditor}：{money} 元")
