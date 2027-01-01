@@ -7,6 +7,17 @@ MEALS = [
 ]
 
 
+def check_meals(meals):
+    """沒有資料、沒有付款人或金額不合理就直接擋下來。"""
+    if not meals:
+        raise ValueError("至少要有一筆消費紀錄")
+    for meal in meals:
+        if not str(meal.get("payer", "")).strip():
+            raise ValueError("付款人不可以空白")
+        if type(meal.get("amount")) is not int or meal["amount"] <= 0:
+            raise ValueError(f"金額必須是正整數：{meal.get('amount')}")
+
+
 def total_amount(meals):
     return sum(meal["amount"] for meal in meals)
 
@@ -30,6 +41,7 @@ def paid_by_person(meals):
 
 def balances(meals):
     """正數代表要收錢，負數代表要付錢。"""
+    check_meals(meals)
     paid = paid_by_person(meals)
     share = split_even(meals, len(paid))
     return {name: round(money - share) for name, money in paid.items()}
@@ -41,3 +53,7 @@ if __name__ == "__main__":
     print(f"加 10% 服務費後總金額：{add_service(total_amount(MEALS))} 元")
     for name, money in balances(MEALS).items():
         print(f"{name}：{'應收' if money >= 0 else '應付'} {abs(money)} 元")
+    try:
+        balances([{"payer": "小安", "item": "火鍋", "amount": -50}])
+    except ValueError as error:
+        print(f"輸入檢查：{error}")
